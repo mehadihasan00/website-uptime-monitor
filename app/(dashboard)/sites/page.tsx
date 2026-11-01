@@ -4,27 +4,40 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/supabase/get-user";
 import { timeAgo } from "@/lib/format";
-import { SiteCard } from "@/components/monitors/site-card";
-import type { RecentCheck, SiteView } from "@/components/monitors/types";
+import { getViewPrefs } from "@/lib/view-prefs";
 import { BackLink } from "@/components/back-link";
+import { BarSettings } from "@/components/monitors/bar-settings";
+import { SiteCard } from "@/components/monitors/site-card";
+import type { Bucket, SiteView } from "@/components/monitors/types";
 import { primaryButton } from "@/components/ui/styles";
 
 type SearchParams = Promise<{ open?: string }>;
+type RawBucket = { t: string; c: number; f: number };
 
 async function SiteList({ searchParams }: { searchParams: SearchParams }) {
   const { open } = await searchParams;
   const user = await getUser(); // request-time from here on
   if (!user) redirect("/login");
 
+  const prefs = await getViewPrefs();
+
+  // the bar grid: the same epoch-aligned buckets the SQL function produces
+  const barMs = prefs.barMinutes * 60_000;
+  const lastStart = Math.floor(Date.now() / barMs) * barMs;
+  const firstStart = lastStart - (prefs.bars - 1) * barMs;
+
   const supabase = await createClient();
-  const [sitesRes, overviewRes, recentRes] = await Promise.all([
+  const [sitesRes, overviewRes, bucketsRes] = await Promise.all([
     supabase
       .from("sites")
       .select("*, endpoints(*)")
       .order("created_at", { ascending: false })
       .order("created_at", { referencedTable: "endpoints", ascending: true }),
     supabase.rpc("endpoints_overview"),
-    supabase.rpc("endpoints_recent_results", { p_limit: 30 }),
+    supabase.rpc("endpoints_bucketed_results", {
+      p_since: new Date(firstStart).toISOString(),
+      p_bucket_minutes: prefs.barMinutes,
+    }),
   ]);
 
   if (sitesRes.error) {
@@ -39,11 +52,21 @@ async function SiteList({ searchParams }: { searchParams: SearchParams }) {
     (overviewRes.data ?? []).map((o) => [o.endpoint_id, o]),
   );
 
-  const recent = new Map<string, RecentCheck[]>();
-  for (const r of recentRes.data ?? []) {
-    const list = recent.get(r.endpoint_id) ?? [];
-    list.push({ ok: r.ok, ms: r.response_ms });
-    recent.set(r.endpoint_id, list);
+  const buckets = new Map<
+    string,
+    Map<number, { checks: number; failures: number }>
+  >();
+  for (const row of bucketsRes.data ?? []) {
+    const list = (row.buckets ?? []) as unknown as RawBucket[];
+    buckets.set(
+      row.endpoint_id,
+      new Map(
+        list.map((b) => [
+          new Date(b.t).getTime(),
+          { checks: b.c, failures: b.f },
+        ]),
+      ),
+    );
   }
 
   const sites: SiteView[] = (sitesRes.data ?? []).map((s) => ({
@@ -52,6 +75,19 @@ async function SiteList({ searchParams }: { searchParams: SearchParams }) {
     baseUrl: s.base_url,
     endpoints: (s.endpoints ?? []).map((e) => {
       const o = overview.get(e.id);
+      const byStart = buckets.get(e.id);
+
+      const bars: Bucket[] = Array.from({ length: prefs.bars }, (_, i) => {
+        const start = firstStart + i * barMs;
+        const v = byStart?.get(start);
+        return {
+          start,
+          end: start + barMs,
+          checks: v?.checks ?? 0,
+          failures: v?.failures ?? 0,
+        };
+      });
+
       return {
         id: e.id,
         path: e.path,
@@ -65,10 +101,11 @@ async function SiteList({ searchParams }: { searchParams: SearchParams }) {
         keyword: e.keyword,
         lastChecked: timeAgo(e.last_checked_at),
         checks24h: o?.checks ?? 0,
-        ok24h: o?.ok_count ?? 0,
         uptime24h: o?.uptime_pct ?? null,
         avgMs24h: o?.avg_ms ?? null,
-        recent: (recent.get(e.id) ?? []).slice().reverse(), // oldest -> newest
+        bars,
+        windowChecks: bars.reduce((n, b) => n + b.checks, 0),
+        windowFailures: bars.reduce((n, b) => n + b.failures, 0),
       };
     }),
   }));
@@ -87,16 +124,19 @@ async function SiteList({ searchParams }: { searchParams: SearchParams }) {
   }
 
   return (
-    <div className="mt-6 flex flex-col gap-3">
-      {sites.map((site) => (
-        <SiteCard
-          key={site.id}
-          site={site}
-          defaultOpen={site.id === open || sites.length === 1}
-          addOpen={site.id === open}
-        />
-      ))}
-    </div>
+    <>
+      <BarSettings prefs={prefs} open={open} />
+      <div className="mt-4 flex flex-col gap-3">
+        {sites.map((site) => (
+          <SiteCard
+            key={site.id}
+            site={site}
+            defaultOpen={site.id === open || sites.length === 1}
+            addOpen={site.id === open}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 

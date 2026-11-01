@@ -34,9 +34,10 @@ export function SiteCard({
   addOpen: boolean;
 }) {
   const badge = summarize(site);
-  const total = site.endpoints.reduce((n, e) => n + e.checks24h, 0);
-  const ok = site.endpoints.reduce((n, e) => n + e.ok24h, 0);
-  const uptime = total > 0 ? `${Math.round((ok / total) * 1000) / 10}%` : "—";
+  const total = site.endpoints.reduce((n, e) => n + e.windowChecks, 0);
+  const failed = site.endpoints.reduce((n, e) => n + e.windowFailures, 0);
+  const uptime =
+    total > 0 ? `${Math.round((1 - failed / total) * 1000) / 10}%` : "—";
   const count = site.endpoints.length;
 
   return (

@@ -221,6 +221,13 @@ export type Database = {
           window_label: string
         }[]
       }
+      endpoints_bucketed_results: {
+        Args: { p_bucket_minutes: number; p_since: string }
+        Returns: {
+          buckets: Json
+          endpoint_id: string
+        }[]
+      }
       endpoints_overview: {
         Args: never
         Returns: {

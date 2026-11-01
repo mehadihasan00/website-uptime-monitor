@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { createEndpoint } from "@/actions/endpoints";
+import { Select } from "@/components/ui/select";
 import {
   hintClass,
   inputClass,
@@ -33,13 +34,18 @@ export function EndpointForm({ siteId }: { siteId: string }) {
           />
         </label>
 
-        <label className={labelClass}>
-          Method
-          <select name="method" defaultValue="GET" className={inputClass}>
-            <option value="GET">GET</option>
-            <option value="HEAD">HEAD</option>
-          </select>
-        </label>
+        <div className={labelClass}>
+          <span>Method</span>
+          <Select
+            name="method"
+            aria-label="Method"
+            defaultValue="GET"
+            options={[
+              { value: "GET", label: "GET" },
+              { value: "HEAD", label: "HEAD" },
+            ]}
+          />
+        </div>
 
         <label className={labelClass}>
           Check every (minutes)

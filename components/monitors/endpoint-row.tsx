@@ -19,10 +19,11 @@ export function EndpointRow({
   siteId: string;
   ep: EndpointView;
 }) {
-  const hasData = ep.uptime24h != null;
-  const summary = hasData
-    ? `${ep.uptime24h}%${ep.avgMs24h != null ? ` · ${ep.avgMs24h} ms` : ""}`
-    : "No data yet";
+  const rangeUptime =
+    ep.windowChecks > 0
+      ? Math.round((1 - ep.windowFailures / ep.windowChecks) * 1000) / 10
+      : null;
+  const has24h = ep.uptime24h != null;
 
   const facts: [string, string][] = [
     ["Interval", `${ep.intervalMinutes} min`],
@@ -34,7 +35,7 @@ export function EndpointRow({
     ],
     [
       "Uptime (24h)",
-      hasData ? `${ep.uptime24h}% · ${ep.checks24h} checks` : "—",
+      has24h ? `${ep.uptime24h}% · ${ep.checks24h} checks` : "—",
     ],
     ["Avg response (24h)", ep.avgMs24h == null ? "—" : `${ep.avgMs24h} ms`],
     ["Last checked", ep.lastChecked],
@@ -52,9 +53,14 @@ export function EndpointRow({
           {ep.path}
         </span>
         <StatusBadge status={ep.status} active={ep.isActive} />
-        <span className="text-sm tabular-nums text-neutral-500">{summary}</span>
+        <span
+          title="Uptime for the selected range"
+          className="text-sm tabular-nums text-neutral-500"
+        >
+          {rangeUptime == null ? "No data yet" : `${rangeUptime}%`}
+        </span>
         <div className="w-full pl-5 sm:w-auto sm:pl-0">
-          <RecentBars checks={ep.recent} />
+          <RecentBars bars={ep.bars} />
         </div>
       </summary>
 

@@ -1,4 +1,10 @@
-export type RecentCheck = { ok: boolean; ms: number | null };
+/** One bar = one time bucket (start/end in epoch ms). */
+export type Bucket = {
+  start: number;
+  end: number;
+  checks: number;
+  failures: number;
+};
 
 export type EndpointView = {
   id: string;
@@ -12,11 +18,14 @@ export type EndpointView = {
   failureThreshold: number;
   keyword: string | null;
   lastChecked: string;
+  // last 24h (expanded details)
   checks24h: number;
-  ok24h: number;
   uptime24h: number | null;
   avgMs24h: number | null;
-  recent: RecentCheck[]; // oldest -> newest
+  // selected range (bars + summary)
+  bars: Bucket[];
+  windowChecks: number;
+  windowFailures: number;
 };
 
 export type SiteView = {
