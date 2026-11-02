@@ -104,7 +104,9 @@ export function EndpointRow({
             <input type="hidden" name="id" value={ep.id} />
             <input type="hidden" name="siteId" value={siteId} />
             <ConfirmButton
-              message="Delete this endpoint and its history?"
+              title="Delete endpoint?"
+              confirmLabel="Delete endpoint"
+              message="This permanently deletes the endpoint and its check history."
               className={`${dangerButton} min-h-10`}
             >
               Delete

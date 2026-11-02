@@ -97,7 +97,9 @@ export function SiteCard({
           <form action={deleteSite}>
             <input type="hidden" name="id" value={site.id} />
             <ConfirmButton
-              message="Delete this site and all its endpoints and history?"
+              title="Delete site?"
+              confirmLabel="Delete site"
+              message="This permanently deletes the site, all its endpoints and their check history."
               className={dangerButton}
             >
               Delete site
