@@ -22,7 +22,7 @@ export function Select({
   name,
   options,
   defaultValue,
-  className = "",
+  className = "w-full",
   ...rest
 }: Props) {
   const initial = defaultValue ?? options[0]?.value ?? "";
@@ -45,7 +45,7 @@ export function Select({
       <SelectPrimitive.Trigger
         ref={triggerRef}
         aria-label={rest["aria-label"]}
-        className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-1 data-[state=open]:border-neutral-500 dark:border-neutral-700 dark:data-[state=open]:border-neutral-400 ${className}`}
+        className={`flex min-h-10 items-center justify-between gap-2 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-1 data-[state=open]:border-neutral-500 dark:border-neutral-700 dark:data-[state=open]:border-neutral-400 ${className}`}
       >
         {/* explicit label so the server-rendered HTML already shows the value */}
         <SelectPrimitive.Value>{label}</SelectPrimitive.Value>
