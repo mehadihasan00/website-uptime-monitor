@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_INTERVAL_MINUTES } from "@/lib/interval";
 
 // state returned by Server Actions used with useActionState
 export type FormState = { error?: string; ok?: boolean } | null;
@@ -33,7 +34,7 @@ export const endpointSchema = z.object({
     .number({ message: "Interval must be a number" })
     .int("Interval must be a whole number")
     .min(1, "Minimum interval is 1 minute")
-    .max(1440, "Maximum interval is 1440 minutes (24 hours)"),
+    .max(MAX_INTERVAL_MINUTES, "Maximum interval is 30 days"),
   timeoutSeconds: z.coerce
     .number({ message: "Timeout must be a number" })
     .int("Timeout must be a whole number")

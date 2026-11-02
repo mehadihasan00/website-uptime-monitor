@@ -8,6 +8,7 @@ import {
   primaryButton,
   secondaryButton,
 } from "@/components/ui/styles";
+import { formatInterval } from "@/lib/interval";
 import { Chevron } from "./chevron";
 import { RecentBars } from "./recent-bars";
 import type { EndpointView } from "./types";
@@ -26,7 +27,7 @@ export function EndpointRow({
   const has24h = ep.uptime24h != null;
 
   const facts: [string, string][] = [
-    ["Interval", `${ep.intervalMinutes} min`],
+    ["Check every", formatInterval(ep.intervalMinutes)],
     ["Timeout", `${ep.timeoutSeconds}s`],
     ["Expected status", String(ep.expectedStatus)],
     [
@@ -39,6 +40,10 @@ export function EndpointRow({
     ],
     ["Avg response (24h)", ep.avgMs24h == null ? "—" : `${ep.avgMs24h} ms`],
     ["Last checked", ep.lastChecked],
+    [
+      "History",
+      `${ep.bars.length} bars · ${formatInterval(ep.barMinutes)} each`,
+    ],
     ["Keyword", ep.keyword ?? "—"],
   ];
 

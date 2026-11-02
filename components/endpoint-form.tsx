@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { createEndpoint } from "@/actions/endpoints";
+import { IntervalField } from "@/components/interval-field";
 import { Select } from "@/components/ui/select";
 import {
   hintClass,
@@ -47,20 +48,7 @@ export function EndpointForm({ siteId }: { siteId: string }) {
           />
         </div>
 
-        <label className={labelClass}>
-          Check every (minutes)
-          <input
-            name="intervalMinutes"
-            type="number"
-            min={1}
-            max={1440}
-            step={1}
-            required
-            defaultValue={5}
-            className={inputClass}
-          />
-          <span className={hintClass}>1 to 1440</span>
-        </label>
+        <IntervalField defaultMinutes={5} />
 
         <label className={labelClass}>
           Timeout (seconds)

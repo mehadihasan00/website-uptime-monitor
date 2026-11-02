@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { endpointSchema, idSchema, type FormState } from "@/lib/validators";
+import { intervalToMinutes } from "@/lib/interval";
 
 export async function createEndpoint(
   _prev: FormState,
@@ -14,7 +15,10 @@ export async function createEndpoint(
   const parsed = endpointSchema.safeParse({
     path: formData.get("path") ?? "",
     method: formData.get("method") ?? "GET",
-    intervalMinutes: formData.get("intervalMinutes"),
+    intervalMinutes: intervalToMinutes(
+      formData.get("intervalValue"),
+      formData.get("intervalUnit"),
+    ),
     timeoutSeconds: formData.get("timeoutSeconds"),
     expectedStatus: formData.get("expectedStatus"),
     failureThreshold: formData.get("failureThreshold"),
@@ -98,7 +102,10 @@ export async function updateEndpoint(
   if (!id.success || !siteId.success) return { error: "Invalid endpoint" };
 
   const parsed = settingsSchema.safeParse({
-    intervalMinutes: formData.get("intervalMinutes"),
+    intervalMinutes: intervalToMinutes(
+      formData.get("intervalValue"),
+      formData.get("intervalUnit"),
+    ),
     timeoutSeconds: formData.get("timeoutSeconds"),
     expectedStatus: formData.get("expectedStatus"),
     failureThreshold: formData.get("failureThreshold"),

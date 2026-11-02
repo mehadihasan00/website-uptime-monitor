@@ -2,12 +2,8 @@
 
 import { useActionState } from "react";
 import { updateEndpoint } from "@/actions/endpoints";
-import {
-  hintClass,
-  inputClass,
-  labelClass,
-  primaryButton,
-} from "@/components/ui/styles";
+import { IntervalField } from "@/components/interval-field";
+import { inputClass, labelClass, primaryButton } from "@/components/ui/styles";
 
 type Props = {
   id: string;
@@ -28,20 +24,7 @@ export function EndpointSettingsForm(p: Props) {
       <input type="hidden" name="siteId" value={p.siteId} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <label className={labelClass}>
-          Check every (minutes)
-          <input
-            name="intervalMinutes"
-            type="number"
-            min={1}
-            max={1440}
-            step={1}
-            required
-            defaultValue={p.intervalMinutes}
-            className={inputClass}
-          />
-          <span className={hintClass}>1 to 1440</span>
-        </label>
+        <IntervalField defaultMinutes={p.intervalMinutes} />
         <label className={labelClass}>
           Timeout (seconds)
           <input

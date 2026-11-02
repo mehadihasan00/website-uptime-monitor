@@ -4,40 +4,48 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/supabase/get-user";
 import { timeAgo } from "@/lib/format";
-import { getViewPrefs } from "@/lib/view-prefs";
+import { barConfig } from "@/lib/bars";
 import { BackLink } from "@/components/back-link";
-import { BarSettings } from "@/components/monitors/bar-settings";
 import { SiteCard } from "@/components/monitors/site-card";
 import type { Bucket, SiteView } from "@/components/monitors/types";
 import { primaryButton } from "@/components/ui/styles";
 
 type SearchParams = Promise<{ open?: string }>;
 type RawBucket = { t: string; c: number; f: number };
+type BucketMap = Map<string, Map<number, { checks: number; failures: number }>>;
+
+function parseBuckets(
+  rows: { endpoint_id: string; buckets: unknown }[],
+): BucketMap {
+  const out: BucketMap = new Map();
+  for (const row of rows) {
+    const list = (row.buckets ?? []) as RawBucket[];
+    out.set(
+      row.endpoint_id,
+      new Map(
+        list.map((b) => [
+          new Date(b.t).getTime(),
+          { checks: b.c, failures: b.f },
+        ]),
+      ),
+    );
+  }
+  return out;
+}
 
 async function SiteList({ searchParams }: { searchParams: SearchParams }) {
   const { open } = await searchParams;
   const user = await getUser(); // request-time from here on
   if (!user) redirect("/login");
 
-  const prefs = await getViewPrefs();
-
-  // the bar grid: the same epoch-aligned buckets the SQL function produces
-  const barMs = prefs.barMinutes * 60_000;
-  const lastStart = Math.floor(Date.now() / barMs) * barMs;
-  const firstStart = lastStart - (prefs.bars - 1) * barMs;
-
   const supabase = await createClient();
-  const [sitesRes, overviewRes, bucketsRes] = await Promise.all([
+  const [sitesRes, overviewRes] = await Promise.all([
     supabase
       .from("sites")
       .select("*, endpoints(*)")
       .order("created_at", { ascending: false })
       .order("created_at", { referencedTable: "endpoints", ascending: true }),
     supabase.rpc("endpoints_overview"),
-    supabase.rpc("endpoints_bucketed_results", {
-      p_since: new Date(firstStart).toISOString(),
-      p_bucket_minutes: prefs.barMinutes,
-    }),
   ]);
 
   if (sitesRes.error) {
@@ -48,26 +56,35 @@ async function SiteList({ searchParams }: { searchParams: SearchParams }) {
     );
   }
 
+  // Bar size follows each endpoint's check interval. Endpoints that share a bar
+  // size share one query.
+  const nowMs = Date.now();
+  const grids = new Map<number, { bars: number; firstStart: number }>();
+  for (const s of sitesRes.data ?? []) {
+    for (const e of s.endpoints ?? []) {
+      const { barMinutes, bars } = barConfig(e.interval_minutes);
+      if (grids.has(barMinutes)) continue;
+      const ms = barMinutes * 60_000;
+      const lastStart = Math.floor(nowMs / ms) * ms;
+      grids.set(barMinutes, { bars, firstStart: lastStart - (bars - 1) * ms });
+    }
+  }
+
+  const bucketsBySize = new Map<number, BucketMap>(
+    await Promise.all(
+      [...grids].map(async ([barMinutes, g]) => {
+        const res = await supabase.rpc("endpoints_bucketed_results", {
+          p_since: new Date(g.firstStart).toISOString(),
+          p_bucket_minutes: barMinutes,
+        });
+        return [barMinutes, parseBuckets(res.data ?? [])] as const;
+      }),
+    ),
+  );
+
   const overview = new Map(
     (overviewRes.data ?? []).map((o) => [o.endpoint_id, o]),
   );
-
-  const buckets = new Map<
-    string,
-    Map<number, { checks: number; failures: number }>
-  >();
-  for (const row of bucketsRes.data ?? []) {
-    const list = (row.buckets ?? []) as unknown as RawBucket[];
-    buckets.set(
-      row.endpoint_id,
-      new Map(
-        list.map((b) => [
-          new Date(b.t).getTime(),
-          { checks: b.c, failures: b.f },
-        ]),
-      ),
-    );
-  }
 
   const sites: SiteView[] = (sitesRes.data ?? []).map((s) => ({
     id: s.id,
@@ -75,14 +92,17 @@ async function SiteList({ searchParams }: { searchParams: SearchParams }) {
     baseUrl: s.base_url,
     endpoints: (s.endpoints ?? []).map((e) => {
       const o = overview.get(e.id);
-      const byStart = buckets.get(e.id);
+      const { barMinutes, bars: barCount } = barConfig(e.interval_minutes);
+      const grid = grids.get(barMinutes)!;
+      const ms = barMinutes * 60_000;
+      const byStart = bucketsBySize.get(barMinutes)?.get(e.id);
 
-      const bars: Bucket[] = Array.from({ length: prefs.bars }, (_, i) => {
-        const start = firstStart + i * barMs;
+      const bars: Bucket[] = Array.from({ length: barCount }, (_, i) => {
+        const start = grid.firstStart + i * ms;
         const v = byStart?.get(start);
         return {
           start,
-          end: start + barMs,
+          end: start + ms,
           checks: v?.checks ?? 0,
           failures: v?.failures ?? 0,
         };
@@ -103,6 +123,7 @@ async function SiteList({ searchParams }: { searchParams: SearchParams }) {
         checks24h: o?.checks ?? 0,
         uptime24h: o?.uptime_pct ?? null,
         avgMs24h: o?.avg_ms ?? null,
+        barMinutes,
         bars,
         windowChecks: bars.reduce((n, b) => n + b.checks, 0),
         windowFailures: bars.reduce((n, b) => n + b.failures, 0),
@@ -125,7 +146,13 @@ async function SiteList({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <BarSettings prefs={prefs} open={open} />
+      <p className="mt-3 text-xs text-neutral-500">
+        Each bar is a time slice sized to the endpoint&apos;s check interval
+        (hover for details). <span className="text-green-600">Green</span> all
+        checks passed, <span className="text-amber-500">amber</span> some
+        failed, <span className="text-red-600">red</span> mostly failed, grey no
+        data.
+      </p>
       <div className="mt-4 flex flex-col gap-3">
         {sites.map((site) => (
           <SiteCard

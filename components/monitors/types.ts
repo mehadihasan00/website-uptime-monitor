@@ -23,6 +23,7 @@ export type EndpointView = {
   uptime24h: number | null;
   avgMs24h: number | null;
   // selected range (bars + summary)
+  barMinutes: number;
   bars: Bucket[];
   windowChecks: number;
   windowFailures: number;
