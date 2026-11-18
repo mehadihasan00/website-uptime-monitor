@@ -1,3 +1,15 @@
+/*
+ * Uptime Monitor - A website and API uptime monitor
+ * Copyright (C) 2026 Md. Mehadi Hasan
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * Licensed under the GNU AGPL-3.0-only, with additional terms under
+ * Section 7 of the AGPL-3.0. See LICENSE and NOTICE for details.
+ *
+ * Original Author: Md. Mehadi Hasan
+ */
+
 export const inputClass =
   "w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 dark:border-neutral-700";
 
