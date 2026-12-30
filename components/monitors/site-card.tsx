@@ -56,7 +56,7 @@ export function SiteCard({
     <details
       id={`site-${site.id}`}
       open={defaultOpen}
-      className="group/site rounded-xl border border-neutral-200 dark:border-neutral-800"
+      className="group/site rounded-2xl border border-neutral-200 bg-neutral-900/70 shadow-lg shadow-black/20 dark:border-emerald-400/15"
     >
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 px-4 py-4 [&::-webkit-details-marker]:hidden">
         <Chevron className="group-open/site:rotate-45" />
@@ -77,7 +77,7 @@ export function SiteCard({
         </div>
       </summary>
 
-      <div className="border-t border-neutral-200 p-4 dark:border-neutral-800">
+      <div className="border-t border-neutral-200 p-4 dark:border-emerald-400/15">
         {count === 0 ? (
           <p className="mb-3 text-sm text-neutral-500">
             No endpoints yet. Add the first path to monitor below.
@@ -92,7 +92,7 @@ export function SiteCard({
 
         <details
           open={addOpen}
-          className="mt-3 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700"
+          className="mt-3 rounded-lg border border-dashed border-neutral-300 dark:border-emerald-400/20"
         >
           <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
             <span aria-hidden="true" className="text-lg leading-none">
@@ -100,7 +100,7 @@ export function SiteCard({
             </span>
             Add endpoint
           </summary>
-          <div className="border-t border-dashed border-neutral-300 p-4 dark:border-neutral-700">
+          <div className="border-t border-dashed border-neutral-300 p-4 dark:border-emerald-400/20">
             <EndpointForm siteId={site.id} />
           </div>
         </details>

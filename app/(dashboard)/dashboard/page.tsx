@@ -22,39 +22,64 @@ async function Summary() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("endpoints")
-    .select("current_status, is_active");
+    .select("id, path, current_status, is_active, site_id, sites(name)");
 
   const rows = data ?? [];
   const active = rows.filter((r) => r.is_active);
+  const down = active.filter((r) => r.current_status === "down");
+  const up = active.filter((r) => r.current_status === "up").length;
+  const headline =
+    down.length > 0
+      ? `${down.length} endpoint${down.length === 1 ? " is" : "s are"} down`
+      : active.length === 0
+        ? "Nothing is being monitored"
+        : up === active.length
+          ? "All systems are up"
+          : "Waiting for first results";
+  const tone =
+    down.length > 0
+      ? "border-red-500/50 bg-neutral-900"
+      : "border-emerald-400/40 bg-neutral-900";
   const stats = [
-    { label: "Endpoints", value: rows.length },
-    {
-      label: "Up",
-      value: active.filter((r) => r.current_status === "up").length,
-    },
-    {
-      label: "Down",
-      value: active.filter((r) => r.current_status === "down").length,
-    },
-    { label: "Paused", value: rows.length - active.length },
+    { label: "Endpoints", value: rows.length, color: "text-white" },
+    { label: "Up", value: up, color: "text-emerald-300" },
+    { label: "Down", value: down.length, color: "text-red-300" },
+    { label: "Paused", value: rows.length - active.length, color: "text-amber-300" },
   ];
 
   return (
     <>
-      <p className="mt-1 text-sm text-neutral-500">
-        Signed in as {user?.email}
-      </p>
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section className={`mt-6 rounded-2xl border p-6 sm:p-8 ${tone}`}>
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-4xl">{headline}</h2>
+        <p className="mt-2 text-sm text-neutral-400">Signed in as {user?.email}</p>
+      </section>
+
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
-          <div
-            key={s.label}
-            className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800"
-          >
-            <p className="text-sm text-neutral-500">{s.label}</p>
-            <p className="mt-1 text-2xl font-semibold">{s.value}</p>
+          <div key={s.label} className="rounded-2xl border border-emerald-400/15 bg-neutral-900/70 p-5">
+            <p className="text-sm text-neutral-400">{s.label}</p>
+            <p className={`mt-2 text-4xl font-semibold tabular-nums ${s.color}`}>{s.value}</p>
           </div>
         ))}
       </div>
+
+      {down.length > 0 && (
+        <ul className="mt-4 divide-y divide-emerald-400/15 rounded-2xl border border-emerald-400/15 bg-neutral-900/70">
+          {down.map((r) => (
+            <li key={r.id}>
+              <Link
+                href={`/sites/${r.site_id}/endpoints/${r.id}`}
+                className="flex flex-wrap items-center gap-3 px-5 py-4 hover:bg-neutral-800/60"
+              >
+                <span aria-hidden="true" className="size-2 rounded-full bg-red-400" />
+                <span className="font-medium">{r.sites?.name}</span>
+                <span className="break-all font-mono text-sm text-neutral-400">{r.path}</span>
+                <span className="ml-auto text-sm text-emerald-300">View details</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }
@@ -70,7 +95,7 @@ export default function DashboardPage() {
       </div>
 
       <Suspense
-        fallback={<p className="mt-4 text-sm text-neutral-500">Loading…</p>}
+        fallback={<div role="status" aria-label="Loading" className="mt-6 h-32 animate-pulse rounded-2xl bg-neutral-900" />}
       >
         <Summary />
       </Suspense>

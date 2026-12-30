@@ -25,7 +25,7 @@ const fmt = (ms: number) =>
 
 function color(b: Bucket): string {
   if (b.checks === 0) return "bg-neutral-200 dark:bg-neutral-800"; // no data
-  if (b.failures === 0) return "bg-green-500";
+  if (b.failures === 0) return "bg-emerald-400";
   return b.failures / b.checks >= 0.5 ? "bg-red-500" : "bg-amber-400";
 }
 
@@ -51,7 +51,7 @@ export function RecentBars({ bars }: { bars: Bucket[] }) {
         <span
           key={b.start}
           title={isClient ? tooltip(b) : undefined}
-          className={`min-w-px flex-1 rounded-sm ${color(b)}`}
+          className={`min-w-px flex-1 rounded-full ${color(b)}`}
         />
       ))}
     </div>

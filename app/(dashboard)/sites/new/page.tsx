@@ -18,7 +18,7 @@ export default function NewSitePage() {
     <main className="mx-auto max-w-lg px-4 py-8 sm:px-6">
       <BackLink href="/sites">Sites</BackLink>
       <h1 className="mt-2 text-xl font-semibold sm:text-2xl">Add site</h1>
-      <div className="mt-6">
+      <div className="mt-6 rounded-2xl border border-emerald-400/15 bg-neutral-900/70 p-6">
         <SiteForm />
       </div>
     </main>

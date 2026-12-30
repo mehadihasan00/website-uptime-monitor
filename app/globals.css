@@ -1,1 +1,44 @@
 @import "tailwindcss";
+
+@custom-variant dark (&);
+
+@theme {
+  --color-emerald-50: #eef5f1;
+  --color-emerald-100: #dcebe3;
+  --color-emerald-200: #c3dccf;
+  --color-emerald-300: #a3cab6;
+  --color-emerald-400: #86b59d;
+  --color-emerald-500: #6c9c85;
+  --color-emerald-600: #567f6c;
+  --color-emerald-700: #436354;
+  --color-emerald-800: #2f463c;
+  --color-emerald-900: #24352e;
+  --color-emerald-950: #18241f;
+  --color-red-300: #e3aaa5;
+  --color-red-400: #d68a84;
+  --color-red-500: #c2726c;
+  --color-amber-300: #dcc388;
+  --color-amber-400: #cfb06e;
+  --color-neutral-50: #eef0ef;
+  --color-neutral-100: #d9dedc;
+  --color-neutral-200: #c3cac7;
+  --color-neutral-300: #aab3af;
+  --color-neutral-400: #949e9a;
+  --color-neutral-500: #848e8a;
+  --color-neutral-600: #4a5450;
+  --color-neutral-700: #333c39;
+  --color-neutral-800: #262d2b;
+  --color-neutral-900: #1a201f;
+  --color-neutral-950: #121716;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-neutral-950);
+  color: var(--color-neutral-100);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  min-height: 100dvh;
+}

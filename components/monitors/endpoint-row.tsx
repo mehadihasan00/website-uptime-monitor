@@ -60,7 +60,7 @@ export function EndpointRow({
   ];
 
   return (
-    <details className="group/ep rounded-lg border border-neutral-200 dark:border-neutral-800">
+    <details className="group/ep rounded-xl border border-neutral-200 bg-neutral-950/50 transition-colors hover:border-emerald-800 dark:border-emerald-400/15">
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3 [&::-webkit-details-marker]:hidden">
         <Chevron className="group-open/ep:rotate-45" />
         <span className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-xs dark:bg-neutral-800">
@@ -81,7 +81,7 @@ export function EndpointRow({
         </div>
       </summary>
 
-      <div className="border-t border-neutral-200 px-3 py-4 dark:border-neutral-800">
+      <div className="border-t border-neutral-200 px-3 py-4 dark:border-emerald-400/15">
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
           {facts.map(([label, value]) => (
             <div key={label}>
@@ -126,11 +126,11 @@ export function EndpointRow({
           </form>
         </div>
 
-        <details className="mt-4 rounded-lg border border-neutral-200 dark:border-neutral-800">
+        <details className="mt-4 rounded-xl border border-neutral-200 bg-neutral-950/50 transition-colors hover:border-emerald-800 dark:border-emerald-400/15">
           <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
             Edit settings
           </summary>
-          <div className="border-t border-neutral-200 p-4 dark:border-neutral-800">
+          <div className="border-t border-neutral-200 p-4 dark:border-emerald-400/15">
             <EndpointSettingsForm
               id={ep.id}
               siteId={siteId}

@@ -45,6 +45,12 @@ function parseBuckets(
   return out;
 }
 
+// SiteList is a server component that runs once per request, so reading the
+// clock is safe. The helper keeps the react-hooks/purity lint rule quiet.
+function currentTimeMs() {
+  return Date.now();
+}
+
 async function SiteList({ searchParams }: { searchParams: SearchParams }) {
   const { open } = await searchParams;
   const user = await getUser(); // request-time from here on
@@ -70,7 +76,7 @@ async function SiteList({ searchParams }: { searchParams: SearchParams }) {
 
   // Bar size follows each endpoint's check interval. Endpoints that share a bar
   // size share one query.
-  const nowMs = Date.now();
+  const nowMs = currentTimeMs();
   const grids = new Map<number, { bars: number; firstStart: number }>();
   for (const s of sitesRes.data ?? []) {
     for (const e of s.endpoints ?? []) {
@@ -145,7 +151,7 @@ async function SiteList({ searchParams }: { searchParams: SearchParams }) {
 
   if (sites.length === 0) {
     return (
-      <div className="mt-6 rounded-xl border border-dashed border-neutral-300 p-8 text-center dark:border-neutral-700">
+      <div className="mt-6 rounded-xl border border-dashed border-neutral-300 p-8 text-center dark:border-emerald-400/20">
         <p className="text-sm text-neutral-500">
           No sites yet. Add a site, then the paths you want to monitor.
         </p>

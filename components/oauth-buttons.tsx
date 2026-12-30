@@ -64,15 +64,26 @@ export function OAuthButtons() {
           type="button"
           onClick={() => signIn(id)}
           disabled={loading !== null}
-          className="flex min-h-11 w-full items-center justify-center gap-3 rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:text-base dark:border-neutral-700 dark:hover:bg-neutral-800"
+          className={`flex min-h-13 w-full items-center justify-center gap-3 rounded-xl border px-4 py-3.5 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:cursor-not-allowed disabled:opacity-60 ${
+            id === "google"
+              ? "border-white bg-white text-neutral-900 shadow-lg shadow-black/30 hover:bg-emerald-50"
+              : "border-emerald-300/20 bg-gradient-to-b from-white/10 to-white/[0.03] text-white hover:border-emerald-400/70"
+          }`}
         >
-          <ProviderIcon provider={id} />
+          {loading === id ? (
+            <span
+              aria-hidden
+              className="size-5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
+            />
+          ) : (
+            <ProviderIcon provider={id} />
+          )}
           <span>{loading === id ? "Redirecting…" : label}</span>
         </button>
       ))}
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-300">
           {error}
         </p>
       )}

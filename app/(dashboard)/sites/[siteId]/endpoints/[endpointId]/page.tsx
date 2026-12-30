@@ -36,7 +36,7 @@ function getNow() {
   return Date.now();
 }
 
-const card = "rounded-xl border border-neutral-200 p-4 dark:border-neutral-800";
+const card = "rounded-2xl border border-neutral-200 bg-neutral-900/70 shadow-lg shadow-black/20 p-4 dark:border-emerald-400/15";
 
 async function EndpointDetail({ params }: { params: Params }) {
   const { siteId, endpointId } = await params;
@@ -196,7 +196,7 @@ async function EndpointDetail({ params }: { params: Params }) {
       ) : (
         <div className={`${card} mt-3 overflow-x-auto p-0`}>
           <table className="w-full min-w-[32rem] text-left text-sm">
-            <thead className="border-b border-neutral-200 text-xs text-neutral-500 dark:border-neutral-800">
+            <thead className="border-b border-neutral-200 text-xs text-neutral-500 dark:border-emerald-400/15">
               <tr>
                 <th className="px-4 py-2 font-medium">Time</th>
                 <th className="px-4 py-2 font-medium">Result</th>
